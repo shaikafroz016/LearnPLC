@@ -1,0 +1,70 @@
+version: 4
+origin: studio
+aoi:
+  name: Counter
+  description: ""
+  tags:
+    input:
+      - name: Start_Button
+        dataType: BOOL
+      - name: Stop_Button
+        dataType: BOOL
+      - name: Count_Signal
+        dataType: BOOL
+      - name: ByPassTimer
+        dataType: BOOL
+      - name: AutoCount
+        dataType: BOOL
+    output:
+      - name: Motor_Started
+        dataType: BOOL
+      - name: Motor_Unlatched
+        dataType: BOOL
+      - name: AutoStart
+        dataType: BOOL
+    local:
+      - name: C1
+        dataType: COUNTER
+        defaultValue:
+          PRE: 8
+      - name: test
+        dataType: BOOL
+      - name: T1
+        dataType: TIMER
+        defaultValue:
+          PRE: 2000
+      - name: TDown
+        dataType: TIMER
+        defaultValue:
+          PRE: 10000
+      - name: T2
+        dataType: TIMER
+        defaultValue:
+          PRE: 100000
+      - name: motor_Latched
+        dataType: BOOL
+      - name: Motor_Stop
+        dataType: BOOL
+      - name: StopButtonPressed
+        dataType: BOOL
+      - name: AutoCounter
+        dataType: TIMER
+        defaultValue:
+          PRE: 2000
+  routines:
+    Logic:
+      type: ld
+      content: >-
+        [XIC(Start_Button),XIC(AutoStart),XIC(motor_Latched)]XIO(Motor_Stop)XIO(StopButtonPressed)OTL(motor_Latched)OTE(Motor_Started);
+
+        XIC(AutoCount)TON(AutoCounter);
+
+        XIC(Motor_Started)[XIC(Count_Signal),XIC(AutoCounter.DN)]CTU(C1)XIC(AutoCounter.DN)RES(AutoCounter);
+
+        XIC(C1.DN)TON(T1);
+
+        XIC(T1.DN)OTU(motor_Latched)TON(T2);
+
+        [XIC(T2.DN),XIC(ByPassTimer)]OTE(AutoStart)RES(C1);
+
+        XIC(Stop_Button)OTU(motor_Latched)OTE(StopButtonPressed);

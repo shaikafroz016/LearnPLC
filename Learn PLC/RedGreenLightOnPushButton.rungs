@@ -1,0 +1,28 @@
+version: 4
+origin: studio
+aoi:
+  name: RedGreenLight
+  description: ""
+  tags:
+    input:
+      - name: PushButton
+        description: When Pushed Passes electricity
+        dataType: BOOL
+    output:
+      - name: Red_Light
+        description: Redlight comes on when button pushed
+        dataType: BOOL
+      - name: Green_Light
+        description: Green Light comes when button not pressed
+        dataType: BOOL
+    local:
+      - name: IsPushButtonPressed
+        description: Store the state of push button
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        XIC(PushButton)OTE(IsPushButtonPressed);
+        XIO(IsPushButtonPressed)OTE(Red_Light);
+        XIC(IsPushButtonPressed)OTE(Green_Light);

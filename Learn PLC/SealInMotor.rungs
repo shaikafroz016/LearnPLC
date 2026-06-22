@@ -1,0 +1,21 @@
+version: 4
+origin: studio
+aoi:
+  name: LatchMotor
+  description: ""
+  tags:
+    input:
+      - name: Strat_Button
+        dataType: BOOL
+      - name: Stop_Button
+        dataType: BOOL
+    output:
+      - name: Start_motor
+        dataType: BOOL
+    local:
+      - name: Motor_Stpped
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: "[XIC(Strat_Button),XIC(Start_motor)]XIO(Stop_Button)OTE(Start_motor);"

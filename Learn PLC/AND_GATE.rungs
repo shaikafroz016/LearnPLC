@@ -1,0 +1,23 @@
+version: 4
+origin: studio
+aoi:
+  name: AND_GATE
+  description: ""
+  tags:
+    input:
+      - name: Input1
+        dataType: BOOL
+      - name: Input2
+        dataType: BOOL
+    output:
+      - name: Output1
+        dataType: BOOL
+    local:
+      - name: IsOutput1_Energized
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        XIC(Input1)XIC(Input2)OTE(Output1);
+        XIO(Output1)OTE(IsOutput1_Energized);

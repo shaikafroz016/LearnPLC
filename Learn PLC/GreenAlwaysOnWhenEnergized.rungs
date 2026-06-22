@@ -1,0 +1,22 @@
+version: 4
+origin: studio
+aoi:
+  name: Udemy_CRS
+  description: ""
+  tags:
+    input:
+      - name: IsPowerd
+        dataType: BOOL
+      - name: Reset
+        dataType: BOOL
+    output:
+      - name: Light
+        description: This lights only turns on when IsPowered input is powered
+        dataType: BOOL
+    local:
+      - name: lactLight
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: XIO(IsPowerd)OTE(Light);

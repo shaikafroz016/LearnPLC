@@ -1,0 +1,118 @@
+version: 4
+origin: studio
+aoi:
+  name: WaterTank
+  description: ""
+  tags:
+    input:
+      - name: Low_Level_Signal
+        dataType: BOOL
+      - name: Low_Low_Level_Signal
+        dataType: BOOL
+      - name: High_Level_Signal
+        dataType: BOOL
+      - name: High_High_Level_Signal
+        dataType: BOOL
+      - name: ClearAlarm
+        dataType: BOOL
+      - name: InAuto
+        dataType: BOOL
+      - name: InManual
+        dataType: BOOL
+      - name: ManualStratPPump
+        dataType: BOOL
+      - name: ManualStartSPump
+        dataType: BOOL
+      - name: ESTOP
+        dataType: BOOL
+      - name: PrimaryPumpRunningFeedBack
+        dataType: BOOL
+      - name: SecondryPumpRunningFeedback
+        dataType: BOOL
+    output:
+      - name: PrimaryPumpRunning
+        dataType: BOOL
+      - name: SecondryPumpRunning
+        dataType: BOOL
+      - name: LowLowLevelAlarm
+        dataType: BOOL
+      - name: HighHighLevelAlarm
+        dataType: BOOL
+      - name: PPumpStartFaieldAlarm
+        dataType: BOOL
+      - name: SPumpStartFailedAlarm
+        dataType: BOOL
+    local:
+      - name: PrimaryPumpRunSignal
+        dataType: BOOL
+      - name: SecondryPumpRunSignal
+        dataType: BOOL
+      - name: LowLevelSignalLatch
+        dataType: BOOL
+      - name: HighLevelSignalLatch
+        dataType: BOOL
+      - name: LowLowLevelSignalLatch
+        dataType: BOOL
+      - name: HighHighLevelSignalLatch
+        dataType: BOOL
+      - name: MotorRunSignal
+        dataType: BOOL
+      - name: PrimaryPumpRunCounter
+        dataType: COUNTER
+        defaultValue:
+          PRE: 5
+      - name: SecondryPumpRunCounter
+        dataType: COUNTER
+        defaultValue:
+          PRE: 5
+      - name: POneShot
+        dataType: BOOL
+      - name: HLEstop
+        dataType: BOOL
+      - name: PPumpFeedbackTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 5000
+      - name: SPumpFeedbackTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 5000
+      - name: HighHighTimerDelay
+        dataType: TIMER
+        defaultValue:
+          PRE: 2000
+  routines:
+    Logic:
+      type: ld
+      content: >-
+        XIC(Low_Low_Level_Signal)OTL(LowLowLevelAlarm)OTL(LowLowLevelSignalLatch);
+
+        XIC(Low_Level_Signal)OTL(LowLevelSignalLatch);
+
+        XIC(High_Level_Signal)OTU(LowLowLevelSignalLatch)OTU(LowLevelSignalLatch)OTE(HighLevelSignalLatch);
+
+        XIC(High_High_Level_Signal)TON(HighHighTimerDelay);
+
+        XIC(HighHighTimerDelay.DN)OTL(HLEstop)OTU(LowLowLevelSignalLatch)OTU(LowLevelSignalLatch)OTE(HighHighLevelSignalLatch)OTL(HighHighLevelAlarm);
+
+        [XIC(LowLevelSignalLatch),XIC(LowLowLevelSignalLatch)]XIO(HighLevelSignalLatch)XIO(HighHighLevelSignalLatch)OTE(MotorRunSignal);
+
+        XIC(MotorRunSignal)XIO(SecondryPumpRunSignal)CTU(PrimaryPumpRunCounter)LT(PrimaryPumpRunCounter.ACC,5)OTE(PrimaryPumpRunSignal);
+
+        XIC(MotorRunSignal)XIC(PrimaryPumpRunCounter.DN)CTU(SecondryPumpRunCounter)LT(SecondryPumpRunCounter.ACC,5)OTE(SecondryPumpRunSignal);
+
+        XIC(PrimaryPumpRunCounter.DN)XIC(SecondryPumpRunCounter.DN)RES(SecondryPumpRunCounter)RES(PrimaryPumpRunCounter);
+
+        XIO(ESTOP)[XIC(InAuto)XIC(PrimaryPumpRunSignal)XIO(SecondryPumpRunning)XIO(InManual),XIO(InAuto)XIC(InManual)XIC(ManualStratPPump),XIC(SPumpStartFailedAlarm)XIO(HighLevelSignalLatch)]XIO(HLEstop)XIO(PPumpStartFaieldAlarm)OTE(PrimaryPumpRunning);
+
+        XIO(ESTOP)[XIC(InAuto)XIC(SecondryPumpRunSignal)XIO(PrimaryPumpRunning)XIO(InManual),XIO(InAuto)XIC(InManual)XIC(ManualStartSPump),XIC(PPumpStartFaieldAlarm)XIO(HighLevelSignalLatch)]XIO(HLEstop)XIO(SPumpStartFailedAlarm)OTE(SecondryPumpRunning);
+
+        XIC(PrimaryPumpRunning)XIO(PrimaryPumpRunningFeedBack)TON(PPumpFeedbackTimer);
+
+        XIC(PPumpFeedbackTimer.DN)OTL(PPumpStartFaieldAlarm);
+
+        XIC(SecondryPumpRunning)XIO(SecondryPumpRunningFeedback)TON(SPumpFeedbackTimer);
+
+        XIC(SPumpFeedbackTimer.DN)OTL(SPumpStartFailedAlarm);
+
+        XIC(ClearAlarm)OTU(SPumpStartFailedAlarm)OTU(PPumpStartFaieldAlarm)OTU(HLEstop)OTU(LowLowLevelAlarm)OTU(HighHighLevelAlarm);

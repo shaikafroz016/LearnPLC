@@ -1,0 +1,37 @@
+version: 4
+origin: studio
+aoi:
+  name: Counter
+  description: ""
+  tags:
+    input:
+      - name: Start_Button
+        dataType: BOOL
+      - name: Stop_Button
+        dataType: BOOL
+      - name: Count_Signal
+        dataType: BOOL
+    output:
+      - name: Motor_Started
+        dataType: BOOL
+      - name: Motor_Stop
+        dataType: BOOL
+    local:
+      - name: C1
+        dataType: COUNTER
+        defaultValue:
+          PRE: 8
+      - name: test
+        dataType: BOOL
+      - name: T1
+        dataType: TIMER
+        defaultValue:
+          PRE: 5000
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        [XIC(Start_Button),XIC(Motor_Started)]XIO(Stop_Button)XIO(Motor_Stop)OTE(Motor_Started);
+        XIC(Motor_Started)XIC(Count_Signal)CTU(C1);
+        XIC(C1.DN)TON(T1);
+        XIC(T1.DN)RES(C1)OTE(Motor_Stop);

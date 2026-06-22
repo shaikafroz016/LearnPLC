@@ -1,0 +1,35 @@
+version: 4
+origin: studio
+aoi:
+  name: Timers
+  description: ""
+  tags:
+    input:
+      - name: Start_Button
+        dataType: BOOL
+      - name: Stop
+        dataType: BOOL
+    output:
+      - name: Light
+        dataType: BOOL
+    local:
+      - name: T1
+        dataType: TIMER
+        defaultValue:
+          PRE: 9000
+      - name: start
+        dataType: BOOL
+      - name: T2
+        dataType: TIMER
+        defaultValue:
+          PRE: 9000
+      - name: Started
+        description: Here Started used as Latched
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        [XIC(Start_Button),XIC(Started)]XIO(Stop)OTE(Started);
+        XIC(Started)XIO(T2.DN)TON(T1);
+        XIC(T1.DN)[OTE(Light),TON(T2)];

@@ -1,0 +1,151 @@
+version: 4
+origin: studio
+aoi:
+  name: Five_conveyor_belt
+  description: ""
+  tags:
+    input:
+      - name: StartMotorsButton
+        dataType: BOOL
+      - name: StopMotorCommand
+        dataType: BOOL
+      - name: ESTOP
+        dataType: BOOL
+      - name: RunningFeedBack1
+        dataType: BOOL
+      - name: RunningFeedBack2
+        dataType: BOOL
+      - name: RunningFeedBack3
+        dataType: BOOL
+      - name: RunningFeedBack4
+        dataType: BOOL
+      - name: RunningFeedBack5
+        dataType: BOOL
+      - name: Clear_Ack
+        dataType: BOOL
+    output:
+      - name: MotorSequence
+        dataType: DINT
+      - name: Start_Motor1
+        dataType: BOOL
+      - name: Start_Motor2
+        dataType: BOOL
+      - name: Start_Motor3
+        dataType: BOOL
+      - name: Start_Motor4
+        dataType: BOOL
+      - name: Start_Motor5
+        dataType: BOOL
+      - name: Alarm
+        dataType: BOOL
+    local:
+      - name: StartMotorCommand
+        dataType: BOOL
+      - name: oneshot
+        dataType: BOOL
+      - name: Tmr_Belts
+        dimension: 5
+        dataType: TIMER
+        elements:
+          "0":
+            defaultValue:
+              PRE: 1000
+          "1":
+            defaultValue:
+              PRE: 1000
+          "2":
+            defaultValue:
+              PRE: 1000
+          "3":
+            defaultValue:
+              PRE: 1000
+          "4":
+            defaultValue:
+              PRE: 1000
+      - name: Out_Motors
+        dimension: 5
+        dataType: BOOL
+      - name: timer
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: StopTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: TempTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: Sts_faults
+        dimension: 5
+        dataType: BOOL
+      - name: In_Ack
+        dataType: BOOL
+      - name: FeedBackT1
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: FeedBackT2
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: FeedBackT3
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: FeedBackT4
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: FeedBackT5
+        dataType: TIMER
+        defaultValue:
+          PRE: 1000
+      - name: AlarmRaiseTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 15000
+      - name: ClaerAckTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 500
+      - name: MoveOneShot
+        dataType: BOOL
+      - name: ClearAckOutput
+        dataType: BOOL
+      - name: ClearAckLatch
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: >-
+        XIC(StartMotorsButton)ONS(oneshot)OTL(StartMotorCommand)MOVE(0,MotorSequence);
+
+        XIC(StartMotorCommand)XIO(Out_Motors[MotorSequence])TON(timer)XIC(timer.DN)OTL(Out_Motors[MotorSequence]);
+
+        XIO(StopMotorCommand)XIC(Out_Motors[MotorSequence])XIO(ESTOP)NE(MotorSequence,4)ADD(MotorSequence,1,MotorSequence)RES(timer);
+
+        XIC(StartMotorCommand)XIC(StopMotorCommand)XIC(Out_Motors[MotorSequence])TON(StopTimer);
+
+        XIC(StopTimer.DN)OTU(Out_Motors[MotorSequence])NE(MotorSequence,0)SUB(MotorSequence,1,MotorSequence)RES(StopTimer);
+
+        XIC(StopMotorCommand)EQ(MotorSequence,0)TON(TempTimer)XIC(TempTimer.DN)OTU(Out_Motors[0])OTU(StartMotorCommand);
+
+        XIC(Out_Motors[0])XIO(ESTOP)OTE(Start_Motor1)XIO(RunningFeedBack1)TON(FeedBackT1)XIC(FeedBackT1.DN)OTL(Sts_faults[0])OTL(In_Ack);
+
+        XIC(Out_Motors[1])XIO(ESTOP)OTE(Start_Motor2)XIO(RunningFeedBack2)TON(FeedBackT2)XIC(FeedBackT2.DN)OTL(Sts_faults[1])OTL(In_Ack);
+
+        XIC(Out_Motors[2])XIO(ESTOP)OTE(Start_Motor3)XIO(RunningFeedBack3)TON(FeedBackT3)XIC(FeedBackT3.DN)OTL(Sts_faults[2])OTL(In_Ack);
+
+        XIC(Out_Motors[3])XIO(ESTOP)OTE(Start_Motor4)XIO(RunningFeedBack4)TON(FeedBackT4)XIC(FeedBackT4.DN)OTL(Sts_faults[3])OTL(In_Ack);
+
+        XIC(Out_Motors[4])XIO(ESTOP)OTE(Start_Motor5)XIO(RunningFeedBack5)TON(FeedBackT5)XIC(FeedBackT5.DN)OTL(Sts_faults[4])OTL(In_Ack);
+
+        XIC(In_Ack)OTL(ESTOP)OTL(Alarm)ONS(MoveOneShot)MOVE(0,MotorSequence);
+
+        XIC(StartMotorCommand)XIC(In_Ack)[XIC(Clear_Ack),XIC(ClearAckLatch)]OTL(ClearAckLatch)TON(ClaerAckTimer);
+
+        XIC(ClaerAckTimer.DN)[XIC(Sts_faults[MotorSequence])OTL(ClearAckOutput)OTU(Sts_faults[MotorSequence]),XIO(Sts_faults[MotorSequence])]OTU(Out_Motors[MotorSequence])NE(MotorSequence,4)ADD(MotorSequence,1,MotorSequence)RES(ClaerAckTimer);
+
+        XIC(ClearAckLatch)XIC(ClearAckOutput)EQ(MotorSequence,4)OTU(Out_Motors[MotorSequence])OTU(StartMotorCommand)OTU(ESTOP)OTU(In_Ack)OTU(ClearAckLatch);

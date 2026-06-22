@@ -1,0 +1,28 @@
+version: 4
+origin: studio
+aoi:
+  name: RollUPProj1
+  description: ""
+  tags:
+    input:
+      - name: GoUP
+        dataType: BOOL
+      - name: GoDown
+        dataType: BOOL
+      - name: UP_Limit_Switch
+        dataType: BOOL
+      - name: Down_Limit_Switch
+        dataType: BOOL
+      - name: IsBypassed
+        dataType: BOOL
+    output:
+      - name: Motor_Up_Direction
+        dataType: BOOL
+      - name: Motor_Down_Direction
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        XIC(GoUP)XIO(UP_Limit_Switch)XIO(Motor_Down_Direction)OTE(Motor_Up_Direction);
+        XIC(GoDown)XIO(Down_Limit_Switch)XIO(Motor_Up_Direction)OTE(Motor_Down_Direction);

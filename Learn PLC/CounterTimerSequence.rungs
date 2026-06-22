@@ -1,0 +1,72 @@
+version: 4
+origin: studio
+aoi:
+  name: CounterTimerSequence
+  description: ""
+  tags:
+    input:
+      - name: StartMotorButton
+        dataType: BOOL
+      - name: StopMotorbutton
+        dataType: BOOL
+      - name: CountSignal
+        dataType: BOOL
+      - name: AutoCount
+        dataType: BOOL
+    output:
+      - name: Motor
+        dataType: BOOL
+    local:
+      - name: StartMotorlatched
+        dataType: BOOL
+      - name: AutoStart
+        dataType: BOOL
+      - name: StopPressed
+        dataType: BOOL
+      - name: TimerT1
+        dataType: TIMER
+        defaultValue:
+          PRE: 2000
+      - name: BoxCounter
+        dataType: COUNTER
+        defaultValue:
+          PRE: 8
+      - name: Eq1
+        dataType: DINT
+      - name: AutoStop
+        dataType: BOOL
+      - name: SecValue
+        dataType: DINT
+      - name: TimerT2
+        dataType: TIMER
+        defaultValue:
+          PRE: 10000
+      - name: AutoCountTimer
+        dataType: TIMER
+        defaultValue:
+          PRE: 3000
+      - name: AutoCountSignal
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: >-
+        [XIC(StartMotorButton),XIC(AutoStart),XIC(StartMotorlatched)]XIO(StopPressed)OTL(StartMotorlatched)OTE(Motor);
+
+        XIC(Motor)[XIC(CountSignal),XIC(AutoCountSignal)RES(AutoCountTimer)]CTU(BoxCounter)XIC(BoxCounter.DN)MOVE(1,SecValue);
+
+        EQ(SecValue,1)TON(TimerT1);
+
+        XIC(TimerT1.DN)OTU(StartMotorlatched)RES(BoxCounter)MOVE(2,SecValue);
+
+        EQ(SecValue,2)TON(TimerT2)XIC(TimerT2.DN)MOVE(3,SecValue);
+
+        EQ(SecValue,3)OTE(AutoStart)MOVE(4,SecValue);
+
+        EQ(SecValue,4)RES(TimerT1)RES(TimerT2)MOVE(0,SecValue);
+
+        EQ(SecValue,0)XIC(Motor)XIC(AutoCount)MOVE(5,SecValue);
+
+        EQ(SecValue,5)TON(AutoCountTimer)XIC(AutoCountTimer.DN)OTE(AutoCountSignal);
+
+        XIC(StopMotorbutton)OTU(StartMotorlatched)OTE(StopPressed);

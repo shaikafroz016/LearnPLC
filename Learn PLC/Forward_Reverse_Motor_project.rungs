@@ -1,0 +1,30 @@
+version: 4
+origin: studio
+aoi:
+  name: Forward_Reverse_project
+  description: ""
+  tags:
+    input:
+      - name: Forward_Input
+        dataType: BOOL
+      - name: Reverse_Input
+        dataType: BOOL
+      - name: stop_pushed
+        dataType: BOOL
+    output:
+      - name: Forward_Run
+        dataType: BOOL
+      - name: Reverse_Run
+        dataType: BOOL
+    local:
+      - name: Forward_Latch
+        dataType: BOOL
+      - name: Reverrse_latch
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        [XIC(Forward_Input),XIC(Forward_Latch)]XIO(Reverse_Run)XIO(stop_pushed)OTL(Forward_Latch)OTE(Forward_Run);
+        [XIC(Reverse_Input),XIC(Reverrse_latch)]XIO(Forward_Run)XIO(stop_pushed)OTL(Reverrse_latch)OTE(Reverse_Run);
+        XIC(stop_pushed)OTU(Reverrse_latch)OTU(Forward_Latch);

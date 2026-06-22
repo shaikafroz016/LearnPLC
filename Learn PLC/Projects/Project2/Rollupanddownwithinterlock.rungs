@@ -1,0 +1,28 @@
+version: 4
+origin: studio
+aoi:
+  name: uprollanddownwithlatchandinterlock
+  description: ""
+  tags:
+    input:
+      - name: UpButton
+        dataType: BOOL
+      - name: DownButton
+        dataType: BOOL
+      - name: UpLimitSwitch
+        dataType: BOOL
+      - name: DownLimitSwitch
+        dataType: BOOL
+      - name: ISByPassed
+        dataType: BOOL
+    output:
+      - name: MotorUpDirection
+        dataType: BOOL
+      - name: MotorDownDirection
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        [XIC(UpButton),XIC(MotorUpDirection)]XIO(MotorDownDirection)XIO(UpLimitSwitch)OTE(MotorUpDirection);
+        [XIC(DownButton),XIC(MotorDownDirection)]XIO(MotorUpDirection)XIO(DownLimitSwitch)OTE(MotorDownDirection);

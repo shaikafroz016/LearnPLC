@@ -1,0 +1,34 @@
+version: 4
+origin: studio
+aoi:
+  name: ESTOP_Motor
+  description: ""
+  tags:
+    input:
+      - name: ESTOP1
+        dataType: BOOL
+      - name: ESTOP2
+        dataType: BOOL
+      - name: ESTOP3
+        dataType: BOOL
+      - name: Run_Motor_Input
+        dataType: BOOL
+      - name: IsBypassed
+        dataType: BOOL
+      - name: Sensor_Belt_Aliigned
+        dataType: BOOL
+    output:
+      - name: Run_Motor_Output
+        dataType: BOOL
+    local:
+      - name: IsESTOP_Pushed
+        dataType: BOOL
+      - name: IsBeltNotAlligned
+        dataType: BOOL
+  routines:
+    Logic:
+      type: ld
+      content: |-
+        XIC(ESTOP1)XIC(ESTOP2)XIC(ESTOP3)OTE(IsESTOP_Pushed);
+        XIC(Sensor_Belt_Aliigned)OTE(IsBeltNotAlligned);
+        XIO(IsBeltNotAlligned)[XIC(Run_Motor_Input)XIC(IsESTOP_Pushed),XIC(IsBypassed)]OTE(Run_Motor_Output);
